@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow | Student Productivity &amp; Academic Management App (Prototype)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">SF</span><div><strong>StudyFlow</strong><small>Plan. Focus. Finish.</small></div></div>
+      <nav class="nav" id="nav">
+        <button class="active" data-view="dashboard"><span>🏠</span>Dashboard</button>
+        <button data-view="calendar"><span>📅</span>Calendar</button>
+        <button data-view="tasks"><span>✅</span>Tasks</button>
+        <button data-view="focus"><span>⏱️</span>Focus &amp; Progress</button>
+        <button data-view="courses"><span>📚</span>Courses</button>
+      </nav>
+      <button class="reset" id="btn-reset" title="Restore sample data">Reset sample data</button>
+    </aside>
+
+    <main class="content">
+      <!-- Dashboard -->
+      <section class="view active" id="view-dashboard">
+        <header class="page-head"><div><h1 id="greeting">Hello!</h1><p class="muted" id="today-label"></p></div><button class="btn primary" data-open-task>+ New task</button></header>
+        <div class="stats">
+          <div class="stat"><small>Due this week</small><strong id="st-week">0</strong></div>
+          <div class="stat"><small>Overdue</small><strong id="st-overdue">0</strong></div>
+          <div class="stat"><small>Completed</small><strong id="st-done">0</strong></div>
+          <div class="stat"><small>Study time this week</small><strong id="st-time">0h</strong></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>Today's schedule</h3><button class="link" data-view-link="calendar">Calendar</button></div><ul class="list" id="today-classes"></ul></div>
+          <div class="card"><div class="card-head"><h3>Upcoming deadlines</h3><button class="link" data-view-link="tasks">All tasks</button></div><ul class="list" id="upcoming"></ul></div>
+        </div>
+        <div class="card"><div class="card-head"><h3>Weekly study goal</h3><span class="muted" id="goal-label"></span></div><div class="progress big"><span id="goal-bar"></span></div></div>
+      </section>
+
+      <!-- Calendar -->
+      <section class="view" id="view-calendar">
+        <header class="page-head"><h1>Calendar</h1><div class="cal-nav"><button class="btn" id="cal-prev" aria-label="Previous month">‹</button><strong id="cal-title"></strong><button class="btn" id="cal-next" aria-label="Next month">›</button><button class="btn" id="cal-today">Today</button></div></header>
+        <div class="legend"><span><i class="dot class"></i>Class</span><span><i class="dot deadline"></i>Deadline</span><span><i class="dot exam"></i>Exam</span></div>
+        <div class="calendar" id="calendar"></div>
+        <div class="card" id="day-panel"><h3 id="day-title">Select a day</h3><ul class="list" id="day-events"></ul></div>
+      </section>
+
+      <!-- Tasks -->
+      <section class="view" id="view-tasks">
+        <header class="page-head"><h1>Tasks</h1><button class="btn primary" data-open-task>+ New task</button></header>
+        <div class="toolbar">
+          <input type="search" id="task-search" placeholder="Search tasks" />
+          <select id="task-course" aria-label="Filter by course"></select>
+          <div class="segmented" id="task-status">
+            <button class="active" data-status="open">Open</button>
+            <button data-status="done">Done</button>
+            <button data-status="all">All</button>
+          </div>
+          <select id="task-sort" aria-label="Sort tasks"><option value="due">Sort: due date</option><option value="priority">Sort: priority</option></select>
+        </div>
+        <ul class="task-list" id="task-list"></ul>
+      </section>
+
+      <!-- Focus & progress -->
+      <section class="view" id="view-focus">
+        <header class="page-head"><h1>Focus &amp; Progress</h1></header>
+        <div class="grid-2">
+          <div class="card timer-card">
+            <h3>Focus timer</h3>
+            <div class="segmented center" id="timer-mode">
+              <button class="active" data-min="25">Focus 25</button>
+              <button data-min="50">Deep 50</button>
+              <button data-min="5">Break 5</button>
+            </div>
+            <div class="timer" id="timer">25:00</div>
+            <select id="timer-course" aria-label="Course for this session"></select>
+            <div class="timer-actions"><button class="btn primary" id="timer-start">Start</button><button class="btn" id="timer-reset">Reset</button><button class="btn" id="timer-log" title="Log the minutes you studied without the timer">Log manually</button></div>
+            <small class="muted">Finished focus sessions are logged to your study progress.</small>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Study time, last 7 days</h3><span class="muted" id="week-total"></span></div>
+            <div class="bars" id="bars"></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-head"><h3>Progress by course</h3></div><div id="course-progress"></div></div>
+      </section>
+
+      <!-- Courses -->
+      <section class="view" id="view-courses">
+        <header class="page-head"><h1>Courses</h1><button class="btn primary" id="btn-add-course">+ Add course</button></header>
+        <div class="course-grid" id="course-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Task dialog -->
+  <dialog id="task-dialog">
+    <form method="dialog" id="task-form">
+      <h3 id="task-dialog-title">New task</h3>
+      <label>Title<input name="title" required maxlength="80" /></label>
+      <label>Course<select name="course" id="form-course"></select></label>
+      <div class="form-row">
+        <label>Due date<input name="due" type="date" required /></label>
+        <label>Priority<select name="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
+      </div>
+      <label>Type<select name="type"><option value="assignment">Assignment</option><option value="exam">Exam</option><option value="reading">Reading</option><option value="project">Project</option></select></label>
+      <label>Notes<textarea name="notes" rows="3" maxlength="300"></textarea></label>
+      <p class="error" id="task-error"></p>
+      <div class="dialog-actions"><button type="button" class="btn danger" id="task-delete" hidden>Delete</button><span></span><button type="button" class="btn" id="task-cancel">Cancel</button><button class="btn primary" value="save">Save</button></div>
+    </form>
+  </dialog>
+
+  <!-- Course dialog -->
+  <dialog id="course-dialog">
+    <form method="dialog" id="course-form">
+      <h3>Add course</h3>
+      <label>Course name<input name="name" required maxlength="40" /></label>
+      <div class="form-row">
+        <label>Day<select name="day"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></label>
+        <label>Start<input name="start" type="time" value="08:00" required /></label>
+        <label>End<input name="end" type="time" value="09:40" required /></label>
+      </div>
+      <label>Room<input name="room" maxlength="30" /></label>
+      <label>Weekly study goal (hours)<input name="goal" type="number" min="0" max="40" value="3" /></label>
+      <p class="error" id="course-error"></p>
+      <div class="dialog-actions"><span></span><button type="button" class="btn" id="course-cancel">Cancel</button><button class="btn primary" value="save">Save</button></div>
+    </form>
+  </dialog>
+
+  <!-- Manual log dialog -->
+  <dialog id="log-dialog">
+    <form method="dialog" id="log-form">
+      <h3>Log study time</h3>
+      <label>Course<select name="course" id="log-course"></select></label>
+      <label>Minutes<input name="minutes" type="number" min="5" max="600" value="30" required /></label>
+      <div class="dialog-actions"><span></span><button type="button" class="btn" id="log-cancel">Cancel</button><button class="btn primary" value="save">Save</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
